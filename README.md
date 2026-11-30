@@ -1,13 +1,13 @@
 # API Perpustakaan
 
 ## Identitas Mahasiswa
-- Nama  : [ISI NAMA]
-- NIM   : [ISI NIM]
-- Kelas : [ISI KELAS]
+- Nama  : [Dian Mutiara Maulina]
+- Npm   : [2371020066]
+- Kelas : [7E]
 
 ## Tautan
-- Repositori GitHub : [ISI LINK GITHUB]
-- Video Tutorial    : [ISI LINK GOOGLE DRIVE] (Anyone with the link - Viewer)
+- Repositori GitHub : [https://github.com/dianmutiaram/perpustakaan-api.git]
+- Video Tutorial    : [https://drive.google.com/drive/folders/1t0zxb3uXrr3VBHXRSiXdWMKv1l08xoyX?usp=drive_link]
 
 ## Deskripsi
 Aplikasi perpustakaan sederhana: RESTful API (Python + Flask) dengan halaman web
