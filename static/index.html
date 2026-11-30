@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perpustakaan</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#222}
+  h1{margin-bottom:4px} .sub{color:#666;margin-top:0}
+  table{width:100%;border-collapse:collapse;margin:12px 0}
+  th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;font-size:14px}
+  th{background:#f4f4f4}
+  button{padding:5px 10px;margin:2px;cursor:pointer}
+  input,select{padding:6px;margin:2px}
+  fieldset{margin:14px 0;border:1px solid #ccc;border-radius:6px}
+  pre{background:#111;color:#8f8;padding:12px;border-radius:6px;overflow:auto;min-height:80px}
+  .err{color:#f88}
+</style>
+</head>
+<body>
+<h1>Perpustakaan</h1>
+<p class="sub">Frontend sederhana yang memanggil REST API (JSON)</p>
+
+<input id="cari" placeholder="Cari judul / penulis"> 
+<select id="filter"><option value="">Semua kategori</option><option>umum</option><option>digital</option><option>referensi</option></select>
+<button onclick="muat()">Cari</button>
+
+<table>
+  <thead><tr><th>ID</th><th>Judul</th><th>Penulis</th><th>Kategori</th><th>Stok</th><th>Aksi</th></tr></thead>
+  <tbody id="tabel"></tbody>
+</table>
+
+<fieldset><legend>Tambah buku</legend>
+  <input id="judul" placeholder="Judul">
+  <input id="penulis" placeholder="Penulis">
+  <input id="stok" placeholder="Stok">
+  <select id="kategori"><option>umum</option><option>digital</option><option>referensi</option></select>
+  <button onclick="tambah()">Tambah</button>
+</fieldset>
+
+<fieldset><legend>Simulasi error (untuk demo)</legend>
+  <button onclick="uji('POST','/api/books',{})">Input kosong (400)</button>
+  <button onclick="uji('POST','/api/books',{judul:'X',penulis:'Y',stok:'banyak'})">Tipe data salah (400)</button>
+  <button onclick="uji('GET','/api/books/999')">ID tidak ada (404)</button>
+  <button onclick="uji('POST','/api/books/3/borrow')">Pinjam referensi (400)</button>
+  <button onclick="uji('GET','/api/simulasi-error')">Error server (500)</button>
+</fieldset>
+
+<b>Respons terakhir:</b>
+<pre id="log">Belum ada permintaan.</pre>
+
+<script>
+async function panggil(method, url, body) {
+  const opsi = {method, headers: {"Content-Type": "application/json"}};
+  if (body !== undefined) opsi.body = JSON.stringify(body);
+  const res = await fetch(url, opsi);
+  const data = await res.json();
+  const log = document.getElementById("log");
+  log.className = res.ok ? "" : "err";
+  log.textContent = method + " " + url + "\nSTATUS: " + res.status + "\n" + JSON.stringify(data, null, 2);
+  return {res, data};
+}
+const uji = (m, u, b) => panggil(m, u, b).then(muat);
+
+async function muat() {
+  const q = encodeURIComponent(document.getElementById("cari").value);
+  const k = document.getElementById("filter").value;
+  const {data} = await panggil("GET", "/api/books?q=" + q + (k ? "&kategori=" + k : ""));
+  const tbody = document.getElementById("tabel");
+  tbody.innerHTML = "";
+  for (const b of data.data || []) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + b.id + "</td><td></td><td></td><td>" + b.kategori + "</td><td>" + b.stok + "/" + b.total + "</td><td>" +
+      "<button onclick=\"uji('POST','/api/books/" + b.id + "/borrow')\">Pinjam</button>" +
+      "<button onclick=\"uji('POST','/api/books/" + b.id + "/return',{hari_terlambat:2})\">Kembalikan (telat 2 hari)</button>" +
+      "<button onclick=\"uji('DELETE','/api/books/" + b.id + "')\">Hapus</button></td>";
+    tr.children[1].textContent = b.judul;
+    tr.children[2].textContent = b.penulis;
+    tbody.appendChild(tr);
+  }
+}
+
+async function tambah() {
+  const stokTeks = document.getElementById("stok").value;
+  const body = {
+    judul: document.getElementById("judul").value,
+    penulis: document.getElementById("penulis").value,
+    stok: stokTeks === "" ? "" : Number(stokTeks),
+    kategori: document.getElementById("kategori").value,
+  };
+  await panggil("POST", "/api/books", body);
+  muat();
+}
+muat();
+</script>
+</body>
+</html>
